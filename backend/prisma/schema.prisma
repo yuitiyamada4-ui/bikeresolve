@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Cliente {
+  id         String      @id @default(uuid())
+  nome       String
+  cpf        String
+  telefone   String
+  endereco   String
+  criadoEm   DateTime    @default(now()) @map("criado_em")
+  bicicletas Bicicleta[]
+
+  @@map("clientes")
+}
+
+model Bicicleta {
+  id          String         @id @default(uuid())
+  clienteId   String         @map("cliente_id")
+  cliente     Cliente        @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  numeroSerie String         @map("numero_serie")
+  marcaModelo String         @map("marca_modelo")
+  ordens      OrdemServico[]
+
+  @@index([numeroSerie])
+  @@map("bicicletas")
+}
+
+model OrdemServico {
+  id               String    @id @default(uuid())
+  bicicletaId      String    @map("bicicleta_id")
+  bicicleta        Bicicleta @relation(fields: [bicicletaId], references: [id], onDelete: Cascade)
+  problemaRelatado String    @map("problema_relatado")
+  status           String    @default("FILA") // 'FILA' | 'EM_ANDAMENTO' | 'CONCLUIDO'
+  categoriaServico String    @default("A_DEFINIR") @map("categoria_servico") // 'A_DEFINIR' | 'RAPIDO' | 'MEDIO' | 'LONGO'
+  servicoRealizado String?   @map("servico_realizado")
+  pecasUtilizadas  String?   @map("pecas_utilizadas")
+  dataEntrada      DateTime  @default(now()) @map("data_entrada")
+  dataConclusao    DateTime? @map("data_conclusao")
+
+  @@map("ordens_servico")
+}
